@@ -1,0 +1,39 @@
+string docDong() {
+    string s;
+    if (!getline(cin, s)) {           // het du lieu nhap -> luu file roi thoat (tranh lap vo han, tranh mat du lieu)
+        cout << "\nKet thuc nhap lieu.\n";
+        if (ghiFile(gRoot))
+            cout << "Da tu dong luu du lieu vao file " << FILE_DU_LIEU << ".\n";
+        exit(0);
+    }
+    return s;
+}
+
+// Nhap so thuc trong khoang [minV, maxV], lap lai cho den khi hop le
+double docSo(const string& loiNhac, double minV = 0, double maxV = 1e12) {
+    while (true) {
+        cout << loiNhac;
+        string s = docDong();
+        try {
+            size_t pos = 0;
+            double v = stod(s, &pos);
+            while (pos < s.size() && isspace((unsigned char)s[pos])) pos++;
+            if (pos != s.size())      throw invalid_argument("rac");
+            if (!isfinite(v))         throw invalid_argument("khong huu han");
+            if (v < minV) { cout << "  -> Gia tri khong duoc nho hon " << fixed << setprecision(0) << minV << "! Nhap lai.\n"; continue; }
+            if (v > maxV) { cout << "  -> Gia tri khong duoc lon hon " << fixed << setprecision(0) << maxV << "! Nhap lai.\n"; continue; }
+            if (v == 0) v = 0;        // doi -0 thanh 0 (tranh hien thi/luu "-0")
+            return v;
+        } catch (...) {
+            cout << "  -> Vui long nhap mot so hop le!\n";
+        }
+    }
+}
+
+int docSoNguyen(const string& loiNhac, int minV, int maxV) {
+    while (true) {
+        double v = docSo(loiNhac, minV, maxV);
+        if (v == floor(v)) return (int)v;
+        cout << "  -> Vui long nhap so nguyen!\n";
+    }
+}
