@@ -1,0 +1,14 @@
+double luongTruocBHXH(const NhanVien& nv) {
+    if (nv.soGioLam <= GIO_CHUAN_THANG) return donGiaGio(nv) * nv.soGioLam;
+    return nv.luongCoBan + tienTangCa(nv);
+}
+
+void tinhLuong(NhanVien& nv) {
+    if (nv.soGioLam <= GIO_CHUAN_THANG) {
+        nv.gioTangCaThuong = 0;
+        nv.gioTangCaTuan = 0;
+        nv.gioTangCaLe = 0;
+    }
+    double truoc = luongTruocBHXH(nv);
+    nv.luong = truoc - truoc * TY_LE_BHXH;   // thuc nhan = luong tinh ra - 10.5% BHXH
+}
