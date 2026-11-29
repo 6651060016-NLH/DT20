@@ -1,0 +1,84 @@
+void ghiNode(Node* root, ofstream& out) {
+    if (root == NULL) return;
+    ghiNode(root->left, out);                       // duyet LNR -> file luon tang dan theo ma
+    const NhanVien& nv = root->data;
+    out << nv.maNV << '|' << nv.hoTen << '|' << nv.phongBan << '|' << nv.chucVu << '|'
+        << nv.soGioLam << '|'
+        << nv.gioTangCaThuong << '|' << nv.gioTangCaTuan << '|' << nv.gioTangCaLe << '\n';
+    ghiNode(root->right, out);
+}
+
+bool ghiFile(Node* root) {
+    ofstream out(FILE_DU_LIEU.c_str());
+    if (!out) {
+        cout << "  -> Loi: khong mo duoc file " << FILE_DU_LIEU << " de ghi!\n";
+        return false;
+    }
+    out << setprecision(15);
+    out << demMaNV << '\n';
+    ghiNode(root, out);
+    out.close();
+    return true;
+}
+
+// Doc 1 so thuc tu file: chi nhan chu so, dau +/-, dau '.', e/E; khong nhan nan/inf/hex/ky tu thua
+bool phanTichSo(const string& goc, double& v) {
+    size_t a = 0, b = goc.size();
+    while (a < b && (goc[a] == ' ' || goc[a] == '\t')) a++;
+    while (b > a && (goc[b - 1] == ' ' || goc[b - 1] == '\t')) b--;
+    string s = goc.substr(a, b - a);
+    if (s.empty()) return false;
+    for (size_t i = 0; i < s.size(); i++) {
+        char c = s[i];
+        if (!(isdigit((unsigned char)c) || c == '.' || c == '+' || c == '-' || c == 'e' || c == 'E')) return false;
+    }
+    try {
+        size_t pos = 0;
+        v = stod(s, &pos);
+        if (pos != s.size()) return false;
+    } catch (...) {
+        return false;
+    }
+    if (!isfinite(v)) return false;
+    if (v == 0) v = 0;                              // doi -0 thanh 0
+    return true;
+}
+
+// Tach 1 dong thanh NhanVien; tra ve false neu dong sai dinh dang / du lieu khong hop le
+bool phanTichDong(const string& dong, NhanVien& nv) {
+    string f[8];                                    // 8 truong ngan cach boi dau '|'
+    int n = 0;
+    string tam;
+    istringstream ss(dong);
+    while (getline(ss, tam, '|')) {
+        if (n == 8) return false;                   // thua truong
+        f[n++] = tam;
+    }
+    if (n != 8) return false;                       // thieu truong
+    try {
+        nv.maNV     = chuanHoaMaNV(chuyenInHoa(f[0]));
+        nv.hoTen    = chuanHoaTen(f[1]);
+        nv.phongBan = f[2];
+        nv.chucVu   = f[3];
+    } catch (...) {
+        return false;
+    }
+    if (!phanTichSo(f[4], nv.soGioLam))        return false;
+    if (!phanTichSo(f[5], nv.gioTangCaThuong)) return false;
+    if (!phanTichSo(f[6], nv.gioTangCaTuan))   return false;
+    if (!phanTichSo(f[7], nv.gioTangCaLe))     return false;
+    if (nv.maNV.empty() || nv.hoTen.empty()) return false;
+    // phong ban va chuc vu phai thuoc danh muc (file dinh dang cu se bi loai o day)
+    if (timViTri(DS_PHONG, SO_PHONG, nv.phongBan) < 0) return false;
+    if (timViTri(DS_CHUC_VU, SO_CHUC_VU, nv.chucVu) < 0) return false;
+    if (nv.gioTangCaThuong < 0 || nv.gioTangCaTuan < 0 || nv.gioTangCaLe < 0) return false;
+    if (nv.soGioLam < 0 || nv.soGioLam > GIO_TOI_DA) return false;
+    // Neu co tang ca thi 3 loai gio tang ca phai cong lai dung bang gio vuot chuan
+    if (nv.soGioLam > GIO_CHUAN_THANG) {
+        double tong = nv.gioTangCaThuong + nv.gioTangCaTuan + nv.gioTangCaLe;
+        if (fabs(tong - (nv.soGioLam - GIO_CHUAN_THANG)) > 1e-6) return false;
+    }
+    capNhatLuongCoBan(nv);
+    tinhLuong(nv);
+    return true;
+}
