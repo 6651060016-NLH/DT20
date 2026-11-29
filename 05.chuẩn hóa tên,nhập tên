@@ -1,0 +1,38 @@
+string chuanHoaTen(const string& s) {
+    string kq;
+    bool cachTruoc = true;
+    for (unsigned char c : s) {
+        if (isspace(c)) {
+            if (!cachTruoc) kq += ' ';
+            cachTruoc = true;
+        } else {
+            kq += (char)toupper(c);
+            cachTruoc = false;
+        }
+    }
+    if (!kq.empty() && kq.back() == ' ') kq.pop_back();
+    return kq;
+}
+
+string nhapHoTen() {
+    while (true) {
+        cout << "Nhap ho ten: ";
+        string ten = chuanHoaTen(docDong());
+        if (ten.empty()) {
+            cout << "  -> Ho ten khong duoc de trong!\n";
+            continue;
+        }
+        // chi nhan chu cai A-Z khong dau (ky tu co dau, emoji, ky tu la deu bi tu choi)
+        bool hopLe = true;
+        for (unsigned char c : ten)
+            if (!(c < 128 && isalpha(c)) && c != ' ') { hopLe = false; break; }
+        if (hopLe) return ten;
+        cout << "  -> Ho ten chi duoc chua chu cai khong dau (A-Z), vi du: NGUYEN VAN AN!\n";
+    }
+}
+
+// Chuyen chuoi sang IN HOA
+string chuyenInHoa(string s) {
+    for (size_t i = 0; i < s.size(); i++) s[i] = (char)toupper((unsigned char)s[i]);
+    return s;
+}
