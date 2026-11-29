@@ -1,0 +1,46 @@
+void suaHoSo(NhanVien& nv) {
+    int c;
+    do {
+        cout << "\n--- HO SO HIEN TAI ---\n";
+        inChiTietLuong(nv);
+        cout << "\nChon thong tin can sua:\n";
+        cout << "  1. Ho ten\n";
+        cout << "  2. Phong ban\n";
+        cout << "  3. Chuc vu\n";
+        cout << "  4. So gio lam va phan bo tang ca\n";
+        cout << "  0. Xong\n";
+        c = docSoNguyen("Lua chon: ", 0, 4);
+        switch (c) {
+            case 1: nv.hoTen = nhapHoTen(); break;
+            case 2:
+                nv.phongBan = chonPhongBan();
+                capNhatLuongCoBan(nv);          // luong co ban doi theo phong ban moi
+                break;
+            case 3:
+                nv.chucVu = chonChucVu(nv.phongBan);
+                capNhatLuongCoBan(nv);          // luong co ban doi theo chuc vu moi
+                break;
+            case 4: nhapGioLamVaTangCa(nv, true); break;
+        }
+        tinhLuong(nv);  // tinh lai luong sau moi lan sua (ma NV giu nguyen)
+        if (c != 0) cout << "Da cap nhat!\n";
+    } while (c != 0);
+}
+
+// ======================= MENU =======================
+void menu() {
+    cout << "\n================ QUAN LY NHAN SU VA LUONG ================\n";
+    cout << "1. Them nhan vien moi\n";
+    cout << "2. Hien thi danh sach tang dan theo ma\n";
+    cout << "3. Tim kiem nhan vien theo ma\n";
+    cout << "4. Tim kiem nhan vien theo khoang luong\n";
+    cout << "5. Xoa ho so nhan vien\n";
+    cout << "6. Thong ke luong co quan\n";
+    cout << "7. Thay doi thong tin ho so nhan vien\n";
+    cout << "8. Tim kiem nhan vien theo ten\n";
+    cout << "9. Loc nhan vien theo phong ban hoac chuc vu\n";
+    cout << "10. Thong ke theo phong ban\n";
+    cout << "11. Hien thi luong cao nhat hoac thap nhat\n";
+    cout << "0. Luu du lieu va thoat\n";
+    cout << "===============================================================\n";
+}
