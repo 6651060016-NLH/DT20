@@ -1,0 +1,10 @@
+void searchBySalaryRange(Node* root, double minL, double maxL, int& count) {
+    if (root != NULL) {
+        searchBySalaryRange(root->left, minL, maxL, count);
+        if (root->data.luong >= minL && root->data.luong <= maxL) {
+            inDong(root->data);
+            count++;
+        }
+        searchBySalaryRange(root->right, minL, maxL, count);
+    }
+}
