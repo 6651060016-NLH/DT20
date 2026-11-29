@@ -1,0 +1,52 @@
+Node* taoNode(NhanVien nv) {
+    Node* newNode = new Node();
+    newNode->data = nv;
+    newNode->left = NULL;
+    newNode->right = NULL;
+    return newNode;
+}
+Node* insertBST(Node* root, NhanVien& nv) {
+    if (root == NULL) return taoNode(nv);
+    if (maNhoHon(nv.maNV, root->data.maNV))       root->left  = insertBST(root->left, nv);
+    else if (maNhoHon(root->data.maNV, nv.maNV))  root->right = insertBST(root->right, nv);
+    return root;
+}
+Node* searchBST(Node* root, string maNV) {
+    if (root == NULL || root->data.maNV == maNV) return root;
+    if (maNhoHon(maNV, root->data.maNV)) return searchBST(root->left, maNV);
+    return searchBST(root->right, maNV);
+}
+Node* findMin(Node* root) {
+    Node* current = root;
+    while (current && current->left != NULL) current = current->left;
+    return current;
+}
+Node* deleteNode(Node* root, string maNV) {
+    if (root == NULL) return root;
+    if (maNhoHon(maNV, root->data.maNV)) {
+        root->left = deleteNode(root->left, maNV);
+    } else if (maNhoHon(root->data.maNV, maNV)) {
+        root->right = deleteNode(root->right, maNV);
+    } else {
+        if (root->left == NULL) {
+            Node* temp = root->right;
+            delete root;
+            return temp;
+        } else if (root->right == NULL) {
+            Node* temp = root->left;
+            delete root;
+            return temp;
+        }
+        Node* temp = findMin(root->right);
+        root->data = temp->data;
+        root->right = deleteNode(root->right, temp->data.maNV);
+    }
+    return root;
+}
+void inorderLNR(Node* root) {
+    if (root != NULL) {
+        inorderLNR(root->left);
+        inDong(root->data);
+        inorderLNR(root->right);
+    }
+}
