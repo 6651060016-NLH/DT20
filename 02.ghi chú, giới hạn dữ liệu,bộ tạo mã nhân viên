@@ -1,0 +1,13 @@
+const string GHI_CHU_CV[SO_PHONG][SO_CHUC_VU] = {
+    { "",    "", "",            ""          },   // Hanh chinh
+    { "Ke toan truong", "", "",            ""          },   // Ke toan
+    { "",    "", "Sales Admin", "Sales"     },   // Kinh doanh
+    { "",    "", "",            "Ky su/Ky thuat vien " },   // Ky thuat
+    { "",    "", "",            ""    }    // Nhan su
+};
+
+const int MAX_NV = 1000000; // so nhan vien toi da (khi doc file va khi them moi)
+const int MA_TOI_DA = 999999999; // so thu tu ma NV toi da (tranh tran so int khi cap ma moi)
+const string FILE_DU_LIEU = "nhanvien.txt"; // tep luu du lieu (nam cung thu muc voi file .exe)
+
+int demMaNV = 0;
