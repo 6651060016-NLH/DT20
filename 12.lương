@@ -1,0 +1,60 @@
+double luongTruocBHXH(const NhanVien& nv) {
+    if (nv.soGioLam <= GIO_CHUAN_THANG) return donGiaGio(nv) * nv.soGioLam;
+    return nv.luongCoBan + tienTangCa(nv);
+}
+
+void tinhLuong(NhanVien& nv) {
+    if (nv.soGioLam <= GIO_CHUAN_THANG) {
+        nv.gioTangCaThuong = 0;
+        nv.gioTangCaTuan = 0;
+        nv.gioTangCaLe = 0;
+    }
+    double truoc = luongTruocBHXH(nv);
+    nv.luong = truoc - truoc * TY_LE_BHXH;   // thuc nhan = luong tinh ra - 10.5% BHXH
+}
+void inChiTietLuong(const NhanVien& nv) {
+    double dg = donGiaGio(nv);
+    double truoc = luongTruocBHXH(nv);
+    cout << fixed << setprecision(0);
+    cout << "  Ma NV          : " << nv.maNV << endl;
+    cout << "  Ho  va ten         : " << nv.hoTen << endl;
+    cout << "  Phong ban      : " << nv.phongBan << endl;
+    cout << "  Chuc vu        : " << nv.chucVu << endl;
+    cout << "  Luong co ban   : " << tien(nv.luongCoBan) << " VND (cho " << GIO_CHUAN_THANG << " gio chuan)" << endl;
+    cout << "  So tien cua 1 gio lam   : " << tien(dg) << " VND" << endl;
+    cout << "  So gio lam     : " << soGio(nv.soGioLam) << " gio" << endl;
+    if (nv.soGioLam > GIO_CHUAN_THANG) {
+        double tcThuong = nv.gioTangCaThuong * dg * HE_SO_TC_THUONG;
+        double tcTuan   = nv.gioTangCaTuan   * dg * HE_SO_TC_TUAN;
+        double tcLe     = nv.gioTangCaLe     * dg * HE_SO_TC_LE;
+        cout << "  Tang ca ngay thuong (150%): " << soGio(nv.gioTangCaThuong) << " gio"
+             << " = " << tien(tcThuong) << " VND" << endl;
+        cout << "  Tang ca nghi tuan   (200%): " << soGio(nv.gioTangCaTuan) << " gio"
+             << " = " << tien(tcTuan) << " VND" << endl;
+        cout << "  Tang ca le/Tet      (300%): " << soGio(nv.gioTangCaLe) << " gio"
+             << " = " << tien(tcLe) << " VND" << endl;
+        cout << "  Tong tien tang ca          : " << tien(tcThuong + tcTuan + tcLe) << " VND" << endl;
+        cout << "  Luong tinh ra (co ban + tang ca)  : " << tien(truoc) << " VND" << endl;
+    } else {
+        cout << "  Luong tinh ra : " << tien(truoc) << " VND" << endl;
+    }
+    cout << "  - BHXH (" << setprecision(1) << TY_LE_BHXH * 100 << "%)" << setprecision(0)
+         << "                    : " << tien(truoc * TY_LE_BHXH) << " VND" << endl;
+    cout << "  => Luong nhan duoc     : " << tien(nv.luong) << " VND" << endl;
+}
+
+void inDong(const NhanVien& nv) {
+    cout << left << setw(10) << nv.maNV
+         << setw(25) << nv.hoTen
+         << setw(15) << nv.phongBan
+         << setw(14) << nv.chucVu
+         << right << setw(8) << soGio(nv.soGioLam)
+         << setw(16) << tien(nv.luong) << " VND" << endl;
+}
+
+void inTieuDe() {
+    cout << left << setw(10) << "Ma NV" << setw(25) << "Ho Ten" << setw(15) << "Phong Ban"
+         << setw(14) << "Chuc Vu"
+         << right << setw(8) << "So gio" << setw(20) << "Luong" << endl;
+    cout << string(92, '-') << endl;
+}
