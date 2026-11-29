@@ -1,12 +1,22 @@
 #include <iostream>
 #include <iomanip>
 #include <string>
-#include <fstream> 
 #include <sstream>
+#include <cctype>
+#include <cmath>
+#include <cstdlib>
+#include <stdexcept>
+#include <fstream>
 using namespace std;
 struct NhanVien {
   string maNV;
   string hoTen;
   string phongBan;
-  double luong;
+  double luongCoBan;       // luong co ban co dinh theo phong ban + chuc vu (cho 208 gio chuan)
+  double soGioLam;         // tong so gio lam trong thang
+  double gioTangCaThuong;  // gio tang ca ngay thuong (150%) - tu dong suy ra
+  double gioTangCaTuan;    // gio tang ca ngay nghi hang tuan (200%)
+  double gioTangCaLe;      // gio tang ca ngay le hoac Tet (300%)
+  double luong;            // luong thuc nhan SAU KHI tru BHXH (tu dong tinh)
+
 };
