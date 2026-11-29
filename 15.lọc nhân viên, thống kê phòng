@@ -1,0 +1,55 @@
+void locNhanVien(Node* root, bool theoPhong, const string& giaTri, int& dem, double& tong) {
+    if (root == NULL) return;
+    locNhanVien(root->left, theoPhong, giaTri, dem, tong);
+    const NhanVien& nv = root->data;
+    if ((theoPhong ? nv.phongBan : nv.chucVu) == giaTri) {
+        inDong(nv);
+        dem++;
+        tong += nv.luong;
+    }
+    locNhanVien(root->right, theoPhong, giaTri, dem, tong);
+}
+
+string chonChucVuLoc() {
+    cout << "Chon chuc vu:\n";
+    for (int i = 0; i < SO_CHUC_VU; i++)
+        cout << "  " << i + 1 << ". " << DS_CHUC_VU[i] << endl;
+    int k = docSoNguyen("Nhap so thu tu chuc vu: ", 1, SO_CHUC_VU);
+    return DS_CHUC_VU[k - 1];
+}
+
+// Gom so nhan vien va tong luong cua tung phong ban
+void gomTheoPhong(Node* root, int soNV[], double tong[]) {
+    if (root == NULL) return;
+    gomTheoPhong(root->left, soNV, tong);
+    int p = timViTri(DS_PHONG, SO_PHONG, root->data.phongBan);
+    if (p >= 0) {
+        soNV[p]++;
+        tong[p] += root->data.luong;
+    }
+    gomTheoPhong(root->right, soNV, tong);
+}
+
+void thongKeTheoPhong(Node* root) {
+    int soNV[SO_PHONG];
+    double tong[SO_PHONG];
+    for (int i = 0; i < SO_PHONG; i++) { soNV[i] = 0; tong[i] = 0; }
+    gomTheoPhong(root, soNV, tong);
+
+    cout << "\n--- THONG KE THEO PHONG BAN ---\n";
+    cout << left << setw(16) << "Phong ban" << right << setw(8) << "So NV"
+         << setw(22) << "Tong quy luong (VND)" << setw(22) << "Luong TB (VND)" << endl;
+    cout << string(68, '-') << endl;
+    int tongNV = 0;
+    double tongLuong = 0;
+    for (int i = 0; i < SO_PHONG; i++) {
+        double tb = soNV[i] > 0 ? tong[i] / soNV[i] : 0;
+        cout << left << setw(16) << DS_PHONG[i] << right << setw(8) << soNV[i]
+             << setw(22) << tien(tong[i]) << setw(22) << tien(tb) << endl;
+        tongNV += soNV[i];
+        tongLuong += tong[i];
+    }
+    cout << string(68, '-') << endl;
+    cout << left << setw(16) << "TONG" << right << setw(8) << tongNV
+         << setw(22) << tien(tongLuong) << setw(22) << tien(tongNV > 0 ? tongLuong / tongNV : 0) << endl;
+}
