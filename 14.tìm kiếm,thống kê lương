@@ -1,0 +1,40 @@
+void searchBySalaryRange(Node* root, double minL, double maxL, int& count) {
+    if (root != NULL) {
+        searchBySalaryRange(root->left, minL, maxL, count);
+        if (root->data.luong >= minL && root->data.luong <= maxL) {
+            inDong(root->data);
+            count++;
+        }
+        searchBySalaryRange(root->right, minL, maxL, count);
+    }
+}
+void thongKeLuong(Node* root, double& tongLuong, int& soLuong, double& maxL, double& minL) {
+    if (root != NULL) {
+        thongKeLuong(root->left, tongLuong, soLuong, maxL, minL);
+        tongLuong += root->data.luong;
+        soLuong++;
+        if (root->data.luong > maxL) maxL = root->data.luong;
+        if (root->data.luong < minL) minL = root->data.luong;
+        thongKeLuong(root->right, tongLuong, soLuong, maxL, minL);
+    }
+}
+// ======================= TIM TEN / LOC / THONG KE THEO PHONG / TOP LUONG =======================
+// Tim cac nhan vien co ho ten CHUA chuoi tuKhoa (ten luu IN HOA, tuKhoa da duoc doi IN HOA)
+void timTheoTen(Node* root, const string& tuKhoa, int& dem) {
+    if (root == NULL) return;
+    timTheoTen(root->left, tuKhoa, dem);
+    if (root->data.hoTen.find(tuKhoa) != string::npos) {
+        inDong(root->data);
+        dem++;
+    }
+    timTheoTen(root->right, tuKhoa, dem);
+}
+
+string nhapTuKhoaTen() {
+    while (true) {
+        cout << "Nhap ten can tim: ";
+        string tk = chuanHoaTen(docDong());
+        if (!tk.empty()) return tk;
+        cout << "  -> Tu khoa khong duoc de trong!\n";
+    }
+}
