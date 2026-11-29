@@ -1,0 +1,29 @@
+string tien(double so) {
+    if (!isfinite(so) || fabs(so) > 9e18) return "0";   // tranh tran so khi ep sang long long
+    long long v = (long long)floor(so + 0.5);       // lam tron den dong
+    bool am = v < 0;
+    if (am) v = -v;
+    ostringstream oss;
+    oss << v;
+    string d = oss.str(), kq;
+    int dem = 0;
+    for (int i = (int)d.size() - 1; i >= 0; i--) {
+        kq.insert(kq.begin(), d[i]);
+        if (++dem % 3 == 0 && i > 0) kq.insert(kq.begin(), '.');
+    }
+    return am ? "-" + kq : kq;
+}
+
+// ---- LOI 7 + 9: hien thi so gio chinh xac (toi da 9 chu so thap phan, bo so 0 thua, giu it nhat 1 so le) ----
+// vd: 218 -> "218.0", 0.04 -> "0.04", 208.25 -> "208.25", -0 -> "0.0"
+string soGio(double h) {
+    if (!isfinite(h)) return "0.0";
+    ostringstream oss;
+    oss << fixed << setprecision(9) << h;
+    string s = oss.str();
+    size_t cham = s.find('.');
+    if (cham != string::npos)
+        while (s.size() > cham + 2 && s[s.size() - 1] == '0') s.erase(s.size() - 1);
+    if (s == "-0.0") s = "0.0";
+    return s;
+}
