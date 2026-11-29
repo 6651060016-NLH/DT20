@@ -1,0 +1,5 @@
+int timViTri(const string ds[], int n, const string& s) {
+    for (int i = 0; i < n; i++)
+        if (ds[i] == s) return i;
+    return -1;
+}
