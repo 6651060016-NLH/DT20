@@ -1,0 +1,36 @@
+string dinhDangMa(int so) {
+    ostringstream oss;
+    oss << "NV" << setw(2) << setfill('0') << so;
+    return oss.str();
+}
+
+// Chuyen ma dang "NV" + so (vd NV0001, NV1, nv01) ve dang chuan NV01; ma khac giu nguyen
+string chuanHoaMaNV(const string& ma) {
+    if (ma.size() < 3 || ma.size() > 11 || ma.compare(0, 2, "NV") != 0) return ma;
+    for (size_t i = 2; i < ma.size(); i++)
+        if (!isdigit((unsigned char)ma[i])) return ma;
+    return dinhDangMa(stoi(ma.substr(2)));
+}
+
+// So sanh ma: ma ngan hon thi nho hon, cung do dai thi so sanh chuoi
+// (de NV99 < NV100, tranh bi xep sai thu tu khi co tu 100 nhan vien tro len)
+bool maNhoHon(const string& a, const string& b) {
+    if (a.size() != b.size()) return a.size() < b.size();
+    return a < b;
+}
+
+// Nhap ma nhan vien de tim / sua / xoa:
+// bo khoang trang va TU DONG chuyen thanh chu IN HOA (vd: "nv01" -> "NV01"). Ma phai dung hoan toan, vd NV001 khong khop NV01
+string nhapMaNV(const string& loiNhac) {
+    cout << loiNhac;
+    string goc = docDong();
+    string ma;
+    bool daDoi = false;
+    for (unsigned char c : goc) {
+        if (isspace(c)) continue;
+        if (toupper(c) != c) daDoi = true;
+        ma += (char)toupper(c);
+    }
+    if (daDoi) cout << "  (Ma da duoc doi sang chu IN HOA: " << ma << ")\n";
+    return ma;   // giu nguyen nhu nguoi dung nhap (chi doi sang IN HOA): NV001 khac NV01
+}
