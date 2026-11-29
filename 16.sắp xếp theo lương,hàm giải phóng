@@ -1,0 +1,59 @@
+int demNode(Node* root) {
+    return root == NULL ? 0 : 1 + demNode(root->left) + demNode(root->right);
+}
+
+void nhanVienRaMang(Node* root, NhanVien a[], int& n) {
+    if (root == NULL) return;
+    nhanVienRaMang(root->left, a, n);
+    a[n++] = root->data;
+    nhanVienRaMang(root->right, a, n);
+}
+
+// a dung truoc b? (luong lon hon neu giamDan, nho hon neu tang dan; bang luong thi theo ma)
+bool dungTruoc(const NhanVien& a, const NhanVien& b, bool giamDan) {
+    if (a.luong != b.luong) return giamDan ? a.luong > b.luong : a.luong < b.luong;
+    return maNhoHon(a.maNV, b.maNV);
+}
+
+void sapXepTheoLuong(NhanVien a[], int n, bool giamDan) {
+    for (int i = 1; i < n; i++) {
+        NhanVien key = a[i];
+        int j = i - 1;
+        while (j >= 0 && dungTruoc(key, a[j], giamDan)) {
+            a[j + 1] = a[j];
+            j--;
+        }
+        a[j + 1] = key;
+    }
+}
+
+void topLuong(Node* root) {
+    int tong = demNode(root);
+    if (tong == 0) {
+        cout << "Danh sach trong!\n";
+        return;
+    }
+    cout << "Xem top luong:\n  1. Cao nhat\n  2. Thap nhat\n";
+    bool giamDan = docSoNguyen("Chon : ", 1, 2) == 1;
+    int N = docSoNguyen("Nhap so luong nhan vien can xem (N): ", 1, MAX_NV);
+    if (N > tong) {
+        cout << "(Chi co " << tong << " nhan vien, se in tat ca.)\n";
+        N = tong;
+    }
+    NhanVien* a = new NhanVien[tong];
+    int n = 0;
+    nhanVienRaMang(root, a, n);
+    sapXepTheoLuong(a, n, giamDan);
+    cout << "\n--- TOP " << N << " NHAN VIEN LUONG " << (giamDan ? "CAO" : "THAP") << " NHAT ---\n";
+    inTieuDe();
+    for (int i = 0; i < N; i++) inDong(a[i]);
+    delete[] a;
+}
+
+void giaiPhong(Node* root) {
+    if (root != NULL) {
+        giaiPhong(root->left);
+        giaiPhong(root->right);
+        delete root;
+    }
+}
