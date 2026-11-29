@@ -1,0 +1,78 @@
+void sapXepTheoMa(NhanVien a[], int n) {
+    for (int i = 1; i < n; i++) {
+        NhanVien key = a[i];
+        int j = i - 1;
+        while (j >= 0 && maNhoHon(key.maNV, a[j].maNV)) {
+            a[j + 1] = a[j];
+            j--;
+        }
+        a[j + 1] = key;
+    }
+}
+
+// Dung cay can bang tu mang da sap xep (tranh cay bi lech thanh danh sach lien ket)
+Node* xayCayCanBang(NhanVien a[], int l, int r) {
+    if (l > r) return NULL;
+    int m = (l + r) / 2;
+    Node* node = taoNode(a[m]);
+    node->left  = xayCayCanBang(a, l, m - 1);
+    node->right = xayCayCanBang(a, m + 1, r);
+    return node;
+}
+
+// Doc file vao cay. Tra ve false neu khong mo duoc file.
+bool docFile(Node*& root, int& soNV, int& soLoi) {
+    soNV = 0; soLoi = 0;
+    ifstream in(FILE_DU_LIEU.c_str());
+    if (!in) return false;
+
+    NhanVien* ds = new NhanVien[MAX_NV];            // mang tam chua du lieu doc tu file
+    int n = 0;
+    string dong;
+    int bienDem = 0;
+    bool dongDau = true;
+    while (getline(in, dong)) {
+        if (!dong.empty() && dong[dong.size() - 1] == '\r') dong.erase(dong.size() - 1);
+        if (dongDau) {
+            dongDau = false;
+            // bo dau BOM UTF-8 (neu file duoc luu bang Notepad kieu "UTF-8 with BOM")
+            if (dong.size() >= 3 && (unsigned char)dong[0] == 0xEF &&
+                (unsigned char)dong[1] == 0xBB && (unsigned char)dong[2] == 0xBF)
+                dong.erase(0, 3);
+            if (dong.find('|') == string::npos) {   // dong bo dem ma (khong chua dau '|')
+                try {
+                    int so = stoi(dong);
+                    if (so >= 0 && so <= MA_TOI_DA) bienDem = so;   // so am / qua lon -> bo qua
+                } catch (...) { bienDem = 0; }
+                continue;
+            }
+            // dong dau co dau '|' => file khong co dong bo dem: xu ly nhu mot dong nhan vien
+        }
+        if (dong.empty()) continue;
+        NhanVien nv;
+        if (n < MAX_NV && phanTichDong(dong, nv)) ds[n++] = nv;
+        else soLoi++;                               // dong loi hoac vuot qua MAX_NV
+    }
+    in.close();
+
+    sapXepTheoMa(ds, n);
+    int m = 0;                                      // bo cac dong trung ma (nen lien ke sau khi sap xep)
+    for (int i = 0; i < n; i++) {
+        if (m == 0 || ds[m - 1].maNV != ds[i].maNV) ds[m++] = ds[i];
+        else soLoi++;
+    }
+
+    root = xayCayCanBang(ds, 0, m - 1);
+    soNV = m;
+
+    // bo dem ma: lay gia tri lon nhat giua dong dau file va ma lon nhat dang co
+    for (int i = 0; i < m; i++) {
+        const string& ma = ds[i].maNV;
+        if (ma.size() > 2 && ma.compare(0, 2, "NV") == 0) {
+            try { int so = stoi(ma.substr(2)); if (so > bienDem && so <= MA_TOI_DA) bienDem = so; } catch (...) {}
+        }
+    }
+    demMaNV = bienDem;
+    delete[] ds;
+    return true;
+}
