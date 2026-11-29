@@ -1,0 +1,34 @@
+
+string chonPhongBan() {
+    cout << "Chon phong ban:\n";
+    for (int i = 0; i < SO_PHONG; i++)
+        cout << "  " << i + 1 << ". " << DS_PHONG[i] << endl;
+    int k = docSoNguyen("Nhap so thu tu phong ban: ", 1, SO_PHONG);
+    return DS_PHONG[k - 1];
+}
+
+// Chon chuc vu trong phong ban da chon (hien thi kem luong co ban cua tung chuc vu)
+string chonChucVu(const string& phongBan) {
+    int p = timViTri(DS_PHONG, SO_PHONG, phongBan);
+    if (p < 0) p = 0;
+    cout << "Chon chuc vu:\n";
+    for (int i = 0; i < SO_CHUC_VU; i++) {
+        cout << "  " << i + 1 << ". " << DS_CHUC_VU[i];
+        if (!GHI_CHU_CV[p][i].empty()) cout << " (" << GHI_CHU_CV[p][i] << ")";
+        cout << " - luong co ban " << fixed << setprecision(0) << tien(LUONG_CO_BAN[p][i]) << " VND" << endl;
+    }
+    int k = docSoNguyen("Nhap so thu tu chuc vu: ", 1, SO_CHUC_VU);
+    return DS_CHUC_VU[k - 1];
+}
+
+// Luong co ban co dinh theo phong ban + chuc vu (0 neu khong hop le)
+double layLuongCoBan(const string& phongBan, const string& chucVu) {
+    int p = timViTri(DS_PHONG, SO_PHONG, phongBan);
+    int c = timViTri(DS_CHUC_VU, SO_CHUC_VU, chucVu);
+    if (p < 0 || c < 0) return 0;
+    return LUONG_CO_BAN[p][c];
+}
+
+void capNhatLuongCoBan(NhanVien& nv) {
+    nv.luongCoBan = layLuongCoBan(nv.phongBan, nv.chucVu);
+}
