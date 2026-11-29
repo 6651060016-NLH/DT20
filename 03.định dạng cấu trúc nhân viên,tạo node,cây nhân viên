@@ -15,3 +15,6 @@ struct Node {
     Node* left;
     Node* right;
 };
+/ Cay nhan vien dung chung (main dung tham chieu den bien nay) de con luu duoc file khi het du lieu nhap
+Node* gRoot = NULL;
+bool ghiFile(Node* root);  
