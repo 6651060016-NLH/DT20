@@ -1,0 +1,96 @@
+const string TEN_LOAI_TC[3] = {
+    "ngay thuong (150%)", "ngay nghi hang tuan (200%)", "ngay le, Tet (300%)"
+};
+
+// Nhap so gio tang ca cho 1 loai: phai > 0 va khong vuot qua so gio tang ca con lai
+// (khong con gioi han 744 gio o buoc nay)
+double docGioTangCa(const string& loiNhac, double conLai) {
+    while (true) {
+        double v = docSo(loiNhac, 0, HUGE_VAL);
+        if (v <= 0) {
+            cout << "  -> So gio phai lon hon 0!\n";
+            continue;
+        }
+        if (v > conLai + 1e-9) {   // dung sai nho tranh loi so thuc
+            cout << "  -> So gio khong duoc vuot qua so gio tang ca con lai (" << soGio(conLai) << " gio)!\n";
+            continue;
+        }
+        return v;
+    }
+}
+
+// Phan bo tong gio tang ca vao 3 loai (ngay thuong / nghi hang tuan / le, Tet).
+// Moi lan chon 1 loai va nhap gio; neu van con gio chua phan bo thi tiep tuc chon cac loai con lai.
+// Chi khi con DUNG 1 loai chua phan bo thi toan bo gio con lai moi tu dong tinh vao loai do.
+void phanBoTangCa(NhanVien& nv, double tongTangCa) {
+    double gio[3] = {0, 0, 0};
+    bool daChon[3] = {false, false, false};
+    int soLoaiConLai = 3;
+    double conLai = tongTangCa;
+
+    while (conLai > 1e-9) {
+        if (soLoaiConLai == 1) {
+            int i = 0;
+            while (daChon[i]) i++;
+            gio[i] = conLai;
+            daChon[i] = true;
+            cout << "=> " << soGio(conLai) << " gio con lai tu dong tinh vao tang ca " << TEN_LOAI_TC[i] << ".\n";
+            conLai = 0;
+            break;
+        }
+
+        cout << "Con " << soGio(conLai) << " gio tang ca chua phan bo. Chon loai tang ca:\n";
+        for (int i = 0; i < 3; i++)
+            if (!daChon[i]) cout << "   " << i + 1 << ". Tang ca " << TEN_LOAI_TC[i] << endl;
+
+        int loai;
+        while (true) {
+            int k = docSoNguyen("Lua chon cua ban: ", 1, 3);
+            if (!daChon[k - 1]) { loai = k - 1; break; }
+            cout << "  -> Loai tang ca nay da duoc phan bo, vui long chon loai khac!\n";
+        }
+
+        ostringstream oss;
+        oss << "   - Nhap so gio tang ca " << TEN_LOAI_TC[loai]
+            << " (toi da " << soGio(conLai) << " gio): ";
+        gio[loai] = docGioTangCa(oss.str(), conLai);
+        daChon[loai] = true;
+        soLoaiConLai--;
+        conLai -= gio[loai];
+        if (conLai < 1e-9) conLai = 0;
+    }
+
+    nv.gioTangCaThuong = gio[0];
+    nv.gioTangCaTuan   = gio[1];
+    nv.gioTangCaLe     = gio[2];
+}
+
+// Nhap tong gio lam; neu vuot 208 gio chuan thi phan bo gio tang ca theo tung loai
+void nhapGioLamVaTangCa(NhanVien& nv, bool laSua = false) {
+    nv.soGioLam = docSo(laSua ? "Nhap tong so gio lam viec moi trong thang: "
+                              : "Nhap tong so gio lam viec trong thang: ", 0, GIO_TOI_DA);
+
+    // Reset toan bo gio tang ca truoc khi phan bo lai
+    nv.gioTangCaThuong = 0;
+    nv.gioTangCaTuan = 0;
+    nv.gioTangCaLe = 0;
+
+    if (nv.soGioLam > GIO_CHUAN_THANG) {
+        double tongTangCa = nv.soGioLam - GIO_CHUAN_THANG;
+        cout << "=> Phat hien lam vuot gio chuan! Tong gio tang ca la: " << soGio(tongTangCa) << " gio.\n";
+
+        phanBoTangCa(nv, tongTangCa);
+
+        cout << "=> Phan bo tang ca: Ngay thuong (150%): " << soGio(nv.gioTangCaThuong) << " gio"
+             << " | Nghi tuan (200%): " << soGio(nv.gioTangCaTuan) << " gio"
+             << " | Le/Tet (300%): " << soGio(nv.gioTangCaLe) << " gio\n";
+    } else if (nv.soGioLam < GIO_CHUAN_THANG) {
+        cout << "=> Nhan vien lam thieu gio chuan (" << soGio(nv.soGioLam) << "/" << soGio(GIO_CHUAN_THANG)
+             << " gio), luong tinh theo ty le gio thuc te.\n";
+    } else {
+        cout << fixed << setprecision(0);
+        cout << "=> Nhan vien lam du " << GIO_CHUAN_THANG << " gio chuan (khong co tang ca).\n";
+    }
+
+    tinhLuong(nv);
+}
