@@ -1,0 +1,21 @@
+string taoMaNV() {
+    demMaNV++;
+    return dinhDangMa(demMaNV);
+}
+
+// ======================= TINH LUONG =======================
+// Don gia gio = luong co ban / 208
+//  - Gio lam <= 208 : luong tinh ra = don gia gio * so gio lam thuc te (khong co tang ca)
+//  - Gio lam  > 208 : luong tinh ra = luong co ban + tien tang ca
+//      tien tang ca = gio thuong*1.5 + gio nghi tuan*2.0 + gio le/Tet*3.0 (nhan don gia gio)
+//  - Luong thuc nhan = luong tinh ra - BHXH (10.5% luong tinh ra)
+double donGiaGio(const NhanVien& nv) {
+    return nv.luongCoBan / GIO_CHUAN_THANG;
+}
+
+double tienTangCa(const NhanVien& nv) {
+    double dg = donGiaGio(nv);
+    return (nv.gioTangCaThuong * dg * HE_SO_TC_THUONG) +
+           (nv.gioTangCaTuan   * dg * HE_SO_TC_TUAN)   +
+           (nv.gioTangCaLe     * dg * HE_SO_TC_LE);
+}
