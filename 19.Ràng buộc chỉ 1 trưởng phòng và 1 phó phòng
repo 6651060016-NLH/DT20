@@ -1,0 +1,62 @@
+bool chucVuGioiHan1(const string& chucVu) {
+    return chucVu == CV_TRUONG_PHONG || chucVu == CV_PHO_PHONG;
+}
+
+// Tim nhan vien dang giu chuc vu (Truong phong / Pho phong) cua phong ban.
+// Bo qua nhan vien co ma = boQuaMa (dung khi chinh sua chinh nguoi do).
+Node* timNguoiGiuChucVu(Node* root, const string& phongBan, const string& chucVu, const string& boQuaMa) {
+    if (root == NULL) return NULL;
+    Node* t = timNguoiGiuChucVu(root->left, phongBan, chucVu, boQuaMa);
+    if (t != NULL) return t;
+    if (root->data.phongBan == phongBan && root->data.chucVu == chucVu && root->data.maNV != boQuaMa)
+        return root;
+    return timNguoiGiuChucVu(root->right, phongBan, chucVu, boQuaMa);
+}
+
+// Chon chuc vu trong phong ban; chuc vu Truong phong / Pho phong da co nguoi giu (khac nguoi dang xu ly) thi khong cho chon
+string chonChucVuTrongPhong(Node* root, const string& phongBan, const string& boQuaMa) {
+    Node* giu[SO_CHUC_VU];
+    string ghiChu[SO_CHUC_VU];
+    for (int i = 0; i < SO_CHUC_VU; i++) {
+        giu[i] = NULL;
+        if (chucVuGioiHan1(DS_CHUC_VU[i])) {
+            giu[i] = timNguoiGiuChucVu(root, phongBan, DS_CHUC_VU[i], boQuaMa);
+            if (giu[i] != NULL) ghiChu[i] = "da co: " + giu[i]->data.maNV + " - " + giu[i]->data.hoTen;
+        }
+    }
+    while (true) {
+        string cv = chonChucVu(phongBan, ghiChu);
+        int i = timViTri(DS_CHUC_VU, SO_CHUC_VU, cv);
+        if (i < 0 || giu[i] == NULL) return cv;
+        cout << "  -> Phong " << phongBan << " chi duoc co 1 " << cv << ", hien da co "
+             << giu[i]->data.maNV << " - " << giu[i]->data.hoTen << "! Vui long chon chuc vu khac.\n";
+    }
+}
+
+// Dem so nguoi giu tung chuc vu gioi han o tung phong ban (de canh bao du lieu cu trong file bi trung)
+void gomChucVuGioiHan(Node* root, int dem[][SO_CHUC_VU], string ma[][SO_CHUC_VU]) {
+    if (root == NULL) return;
+    gomChucVuGioiHan(root->left, dem, ma);
+    int p = timViTri(DS_PHONG, SO_PHONG, root->data.phongBan);
+    int c = timViTri(DS_CHUC_VU, SO_CHUC_VU, root->data.chucVu);
+    if (p >= 0 && c >= 0 && chucVuGioiHan1(root->data.chucVu)) {
+        dem[p][c]++;
+        if (!ma[p][c].empty()) ma[p][c] += ", ";
+        ma[p][c] += root->data.maNV;
+    }
+    gomChucVuGioiHan(root->right, dem, ma);
+}
+
+void canhBaoChucVuTrung(Node* root) {
+    int dem[SO_PHONG][SO_CHUC_VU];
+    string ma[SO_PHONG][SO_CHUC_VU];
+    for (int p = 0; p < SO_PHONG; p++)
+        for (int c = 0; c < SO_CHUC_VU; c++) dem[p][c] = 0;
+    gomChucVuGioiHan(root, dem, ma);
+    for (int p = 0; p < SO_PHONG; p++)
+        for (int c = 0; c < SO_CHUC_VU; c++)
+            if (dem[p][c] > 1)
+                cout << "(Canh bao: phong " << DS_PHONG[p] << " dang co " << dem[p][c] << " " << DS_CHUC_VU[c]
+                     << ": " << ma[p][c] << ". Moi phong chi duoc 1 " << DS_CHUC_VU[c]
+                     << " - hay dung chuc nang 7 de chinh lai.)\n";
+}
