@@ -1,9 +1,1 @@
-#include <iostream>
-#include <iomanip>
-#include <string>
-#include <sstream>
-#include <cctype>
-#include <cmath>
-#include <cstdlib>
-#include <stdexcept>
-#include <fstream>
+
